@@ -32,8 +32,20 @@ assert.equal(require('numeral-v2/locales'), cjs, 'cjs: locales exports the same 
 assert.ok(Object.keys(cjs.locales).length >= 48);
 assert.equal(require('numeral-v2/numeral'), cjs);
 
+// the core alone and single formats register on the same numeral as the full library
+assert.equal(require('numeral-v2/core'), cjs, 'cjs: core is the same numeral');
+require('numeral-v2/formats/currency');
+require('numeral-v2/formats/words.js');
+assert.equal(cjs(21).format('Words'), 'Twenty-One', 'cjs');
+assert.equal(cjs(10).plus(5).value(), 15, 'cjs');
+
 // ES modules
 const esm = (await import('numeral-v2')).default;
+
+assert.equal((await import('numeral-v2/core')).default, esm, 'esm: core is the same numeral');
+await import('numeral-v2/formats/currency');
+await import('numeral-v2/formats/fraction.js');
+assert.equal(esm(1.5).format('0 0/0'), '1 1/2', 'esm');
 
 assert.notEqual(esm, cjs);
 assert.equal((await import('numeral-v2/locales/de')).default, esm.localeData('de'));

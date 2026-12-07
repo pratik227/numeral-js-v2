@@ -33,6 +33,10 @@ Keys are case-insensitive, and `_` is the same as `-`. Registering a key again r
 | `scale` | `object` | 3, 6, 9, 12 | The power of ten of each abbreviation. |
 | `ordinal` | `(number) => string` | `() => ''` | The suffix for the `o` token. |
 | `currency.symbol` | `string` | `'$'` | Replaces `$` in patterns. |
+| `currency.name` | `[string, string]` | none | Singular and plural, for [amounts in words](#words). |
+| `currency.subunit` | `[string, string]` | none | Singular and plural of the hundredth. |
+| `negative` | `string` | `'-n'` | How [negative numbers](#negative-numbers) are written. |
+| `words` | `object \| function` | English | How the [`words` pattern](#words) spells numbers. |
 | `digits` | `string` | none | Ten characters to print instead of 0-9. |
 
 Everything is optional. What you leave out is taken from English, so a definition with only delimiters is valid:
@@ -93,6 +97,56 @@ numeral.register('locale', 'en-sup', {
 })
 
 numeral(21, { locale: 'en-sup' }).format('0o') // '21ˢᵗ'
+```
+
+## Negative numbers
+
+`negative` is what a negative number looks like when the pattern has no sign of its own, as a template around the letter `n`:
+
+```js
+numeral.register('locale', 'ledger', { negative: '(n)' })
+
+numeral(-1234.5, { locale: 'ledger' }).format('$0,0.00') // '($1,234.50)'
+numeral(1234.5, { locale: 'ledger' }).format('$0,0.00') // '$1,234.50'
+numeral(-1234.5, { locale: 'ledger' }).format('0,0.00-') // '1,234.50-'
+```
+
+## Words
+
+The [`words` pattern](/formats/words) spells numbers in English unless the locale says how. For a language that builds its numbers like English, give the data:
+
+| Field | Default | Purpose |
+| --- | --- | --- |
+| `numbers` | English | The words for 0 to 99, as an array of 100 strings. |
+| `hundred` | `'hundred'` | The word for a hundred. |
+| `units` | thousand, million, … | `[power of ten, name]` pairs, smallest first. The last one also counts everything above it. |
+| `and` | `'and'` | Joins an amount and its hundredths. |
+| `hundredAnd` | `false` | `true` writes "one hundred and one". |
+| `minus`, `point` | `'minus'`, `'point'` | The words for the sign and the decimal point. |
+
+```js
+numeral.register('locale', 'en-long', {
+  words: {
+    hundredAnd: true,
+    units: [[3, 'thousand'], [6, 'million'], [9, 'milliard'], [12, 'billion']],
+  },
+  currency: { symbol: '£', name: ['pound', 'pounds'], subunit: ['penny', 'pence'] },
+})
+
+numeral(2000000101, { locale: 'en-long' }).format('words') // 'two milliard one hundred and one'
+numeral(1.01, { locale: 'en-long' }).format('$words') // 'one pound and one penny'
+```
+
+For any other language, `words` can be a function that receives the whole number as a string of digits and returns its text:
+
+```js
+const ones = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun']
+numeral.register('locale', 'de-digits', {
+  delimiters: { thousands: '.', decimal: ',' },
+  words: (digits) => digits.split('').map((d) => ones[d]).join('-'),
+})
+
+numeral(42, { locale: 'de-digits' }).format('words') // 'vier-zwei'
 ```
 
 ## Digits

@@ -92,6 +92,18 @@ The `hi` locale writes the units out in Hindi:
 
 To print Devanagari digits, [extend the locale](/locales/custom#digits) with `digits: '०१२३४५६७८९'`.
 
+## In words
+
+The [`words` pattern](/formats/words) counts in lakh and crore too, and `$words` writes an amount the way a cheque needs it:
+
+```js
+numeral(123456789, { locale: 'en-in' }).format('words') // 'twelve crore thirty-four lakh fifty-six thousand seven hundred and eighty-nine'
+numeral(123456.5, { locale: 'en-in' }).format('$Words" only"') // 'One Lakh Twenty-Three Thousand Four Hundred and Fifty-Six Rupees and Fifty Paise only'
+numeral(1000000000000n, { locale: 'en-in' }).format('words') // 'one lakh crore'
+numeral(123456, { locale: 'hi' }).format('words') // 'एक लाख तेईस हज़ार चार सौ छप्पन'
+numeral(1234567.25, { locale: 'hi' }).format('$words') // 'बारह लाख चौंतीस हज़ार पाँच सौ सड़सठ रुपये और पच्चीस पैसे'
+```
+
 ## Indian grouping in another locale
 
 Grouping and units are plain locale fields, so you can define your own variant, for example with spelled-out units:

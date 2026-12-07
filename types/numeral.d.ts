@@ -42,7 +42,8 @@ declare namespace numeral {
 
     interface Numeral {
         /**
-         * Format the value with a pattern, e.g. `'0,0.00'`, `'$0.0a'`, `'0%'`, `'0 b'`.
+         * Format the value with a pattern, e.g. `'0,0.00'`, `'$0.0a'`, `'0%'`, `'0 b'`,
+         * `'@@@'` (significant digits), `'0 0/0'` (fractions), `'hh:mm'`, `'words'`, `'ROMAN'`.
          * Without a pattern, `numeral.options.defaultFormat` is used.
          */
         format(pattern?: string, rounding?: Rounding | null): string;
@@ -61,6 +62,14 @@ declare namespace numeral {
         divide(value: Operand): this;
         /** The absolute difference to another value. */
         difference(value: Operand): number;
+        /** Like `add`, but returns a new numeral and leaves this one unchanged. */
+        plus(value: Operand): Numeral;
+        /** Like `subtract`, but returns a new numeral and leaves this one unchanged. */
+        minus(value: Operand): Numeral;
+        /** Like `multiply`, but returns a new numeral and leaves this one unchanged. */
+        times(value: Operand): Numeral;
+        /** Like `divide`, but returns a new numeral and leaves this one unchanged. */
+        dividedBy(value: Operand): Numeral;
         clone(): Numeral;
     }
 
@@ -89,7 +98,21 @@ declare namespace numeral {
         ordinal(number: number): string;
         currency: {
             symbol: string;
+            /** Singular and plural, for amounts in words: `['dollar', 'dollars']`. */
+            name?: readonly [string, string];
+            /** Singular and plural of the hundredth: `['cent', 'cents']`. */
+            subunit?: readonly [string, string];
         };
+        /**
+         * How a negative number is written when the pattern has no sign of its own, as a
+         * template around the letter n: `'-n'` (the default), `'(n)'`, `'n-'`.
+         */
+        negative?: string;
+        /**
+         * How the `words` pattern spells numbers: a function from a string of digits to
+         * text, or the data for the built-in speller. English when left out.
+         */
+        words?: ((digits: string) => string) | WordsDefinition;
         /** @deprecated numeral-v2 0.0.x: use `grouping`. */
         regex?: RegExp;
         /** @deprecated numeral-v2 0.0.x: use `scale`. */
@@ -102,11 +125,44 @@ declare namespace numeral {
         abbreviations_detail?: { [unit: string]: number };
     }
 
+    /** Data for spelling numbers in words. Everything left out is English. */
+    interface WordsDefinition {
+        /** The words for 0 to 99. */
+        numbers?: readonly string[];
+        /** "hundred" */
+        hundred?: string;
+        /**
+         * The units above a hundred as `[power of ten, name]`, smallest first:
+         * `[[3, 'thousand'], [5, 'lakh'], [7, 'crore']]`. The last one counts everything above it.
+         */
+        units?: ReadonlyArray<readonly [number, string]>;
+        /** "and", between an amount and its hundredths. */
+        and?: string;
+        /** `true` writes "one hundred and one" instead of "one hundred one". */
+        hundredAnd?: boolean;
+        /** "minus" */
+        minus?: string;
+        /** "point" */
+        point?: string;
+        /** Spell a whole number yourself, given as a string of digits. Replaces `numbers`, `hundred` and `units`. */
+        integer?(digits: string): string;
+    }
+
     /** What `numeral.register('locale', ...)` accepts: anything left out is taken from English. */
     type LocaleDefinition = Partial<Omit<NumeralJSLocale, 'delimiters' | 'currency'>> & {
         delimiters?: Partial<NumeralJSLocale['delimiters']>;
         currency?: Partial<NumeralJSLocale['currency']>;
     };
+
+    /** Settings for `numeral.localeFromIntl()`. */
+    interface IntlLocaleSettings {
+        /** An ISO 4217 code such as `'EUR'`: the locale gets this currency's symbol. */
+        currency?: string;
+        /** How the currency is written. `'symbol'` by default. */
+        currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name';
+        /** `'short'` ("K", "M") by default, `'long'` for "thousand", "million". */
+        compactDisplay?: 'short' | 'long';
+    }
 
     /** Passed to a format as its fourth argument. */
     interface FormatContext {
@@ -140,6 +196,13 @@ declare namespace numeral {
         currencySymbol: string | null;
         /** Print non-breaking spaces, so a number is never wrapped. */
         nonBreakingSpace: boolean;
+        /**
+         * How a negative number is written when the pattern has no sign of its own:
+         * `'-n'`, `'(n)'`, `'n-'`. `null` uses the locale's, which is `'-n'` unless it says otherwise.
+         */
+        negative: string | null;
+        /** `true`: a plain count of bytes has no decimals, so `'0.0 b'` gives "512 B" but "1.5 KB". */
+        wholeBytes: boolean;
     }
 
     /** Options for one numeral: `numeral(value, { locale: 'de', rounding: 'halfEven' })`. */
@@ -202,6 +265,16 @@ declare namespace numeral {
 
     function register(type: 'locale', name: string, definition: LocaleDefinition): NumeralJSLocale;
     function register(type: 'format', name: string, definition: NumeralJsFormat): NumeralJsFormat;
+
+    /**
+     * Build a locale definition from the runtime's `Intl` data, for `register('locale', ...)`:
+     * delimiters, digit grouping, digits, compact units and, with `currency`, its symbol.
+     * Throws a `RangeError` for a tag `Intl` does not accept.
+     */
+    function localeFromIntl(tag: string | readonly string[], settings?: IntlLocaleSettings): LocaleDefinition;
+
+    /** Install a plugin. A plugin is installed once, however often it is passed. */
+    function extend<T = unknown>(plugin: (numeral: any, options?: T) => void, options?: T): typeof numeral;
 
     /** Is this string a number as the locale (the current one by default) writes it? */
     function validate(value: string | number, culture?: string): boolean;

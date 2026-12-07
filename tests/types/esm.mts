@@ -52,3 +52,27 @@ n.format('0', 'sideways');
 const wrong: number = n.format();
 
 export { text, floored, even, value, chained, current, difference, thousands, imported, indian, key, valid, version, same, isIt, namespaced, wrong };
+
+// 1.1.0
+const accounting: string = numeral(-5, { negative: '(n)', wholeBytes: true }).format('0.0 b');
+numeral.options.negative = 'n-';
+numeral.options.wholeBytes = false;
+numeral.register('locale', 'words-test', {
+    negative: '(n)',
+    currency: { symbol: 'kr', name: ['krone', 'kroner'], subunit: ['øre', 'øre'] },
+    words: { hundredAnd: true, units: [[3, 'thousand']], numbers: ['zero'] }
+});
+numeral.register('locale', 'words-fn', { words: (digits: string) => digits });
+void accounting;
+
+import core from 'numeral-v2/core';
+import 'numeral-v2/formats/currency';
+import 'numeral-v2/formats/words.js';
+
+const sameType: typeof numeral = core;
+const sum: number | null = numeral(1).plus(2).minus(1).times(3).dividedBy(2).value();
+const swedish = numeral.localeFromIntl('sv-SE', { currency: 'SEK', compactDisplay: 'long' });
+numeral.register('locale', 'sv', swedish);
+numeral.extend((n, options?: { step: number }) => void n.version, { step: 5 });
+void sameType;
+void sum;

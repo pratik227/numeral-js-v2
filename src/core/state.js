@@ -14,7 +14,12 @@ export const defaults = {
     rounding: null,
     // null means "use the locale's symbol"
     currencySymbol: null,
-    nonBreakingSpace: false
+    nonBreakingSpace: false,
+    // how a negative number is written when the pattern has no sign of its own:
+    // '-n', '(n)', 'n-'. null means "use the locale's", which is '-n' unless it says otherwise
+    negative: null,
+    // true: a plain count of bytes has no decimals, so '0.0 b' gives "512 B" but "1.5 KB"
+    wholeBytes: false
 };
 
 export const options = Object.assign({}, defaults);

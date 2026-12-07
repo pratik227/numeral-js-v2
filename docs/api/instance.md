@@ -1,6 +1,6 @@
 ---
 title: Instance Methods
-description: API reference for numeral instances in numeral-v2, covering format, value, input, set, locale, add, subtract, multiply, divide, difference and clone.
+description: API reference for numeral instances in numeral-v2, covering format, value, input, set, locale, add, subtract, multiply, divide, plus, minus, times, dividedBy, difference and clone.
 ---
 
 # Instance Methods
@@ -18,6 +18,10 @@ A numeral is what `numeral()` returns.
 | [`subtract(value)`](#arithmetic) | `this` | Subtract. |
 | [`multiply(value)`](#arithmetic) | `this` | Multiply. |
 | [`divide(value)`](#arithmetic) | `this` | Divide. |
+| [`plus(value)`](#plus-minus-times-dividedby) | `Numeral` | Add, into a new numeral. |
+| [`minus(value)`](#plus-minus-times-dividedby) | `Numeral` | Subtract, into a new numeral. |
+| [`times(value)`](#plus-minus-times-dividedby) | `Numeral` | Multiply, into a new numeral. |
+| [`dividedBy(value)`](#plus-minus-times-dividedby) | `Numeral` | Divide, into a new numeral. |
 | [`difference(value)`](#difference) | `number` | The absolute difference. |
 | [`clone()`](#clone) | `Numeral` | An independent copy. |
 
@@ -100,6 +104,25 @@ divide(value: Operand): this
 ```js
 numeral(0.1).add(0.2).value() // 0.3
 numeral(10).subtract('2.5').multiply(4).divide(numeral(3)).value() // 10
+```
+
+## plus(), minus(), times(), dividedBy()
+
+```ts
+plus(value: Operand): Numeral
+minus(value: Operand): Numeral
+times(value: Operand): Numeral
+dividedBy(value: Operand): Numeral
+```
+
+The same exact arithmetic as `add`, `subtract`, `multiply` and `divide`, returning a new numeral instead of changing this one. See [Arithmetic](/guide/arithmetic#without-changing-the-numeral).
+
+```js
+const n = numeral(10)
+
+n.plus(5).value() // 15
+n.times(3).value() // 30
+n.value() // 10
 ```
 
 ## difference()

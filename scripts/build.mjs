@@ -1,11 +1,13 @@
 // Builds dist/ from src/: ES module, CommonJS and browser (UMD / IIFE) files, plus types.
 //
 //   dist/numeral.mjs | .cjs | .js | .min.js      the library
+//   dist/core.mjs | .cjs                         the library without the built-in formats
+//   dist/formats/<name>.mjs | .cjs               one format, for use with core
 //   dist/locales.mjs | .cjs | .min.js            every locale
 //   dist/locales/<key>.mjs | .cjs | .min.js      one locale
 //
-// Locale files do not bundle the library: they import it (or use the `numeral` global),
-// so that every file registers on the same numeral.
+// The ES module and CommonJS files share the engine in dist/shared/, and locale files import
+// the library (or use the `numeral` global), so that every file registers on the same numeral.
 
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -51,12 +53,41 @@ function pluginOutputs(file, up) {
 await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, 'locales'), { recursive: true });
 
+// the browser builds: one file with everything
 await build(core, [
-    { file: path.join(dist, 'numeral.mjs'), format: 'es' },
-    { file: path.join(dist, 'numeral.cjs'), format: 'cjs' },
     { file: path.join(dist, 'numeral.js'), format: 'umd', name: 'numeral' },
     { file: path.join(dist, 'numeral.min.js'), format: 'umd', name: 'numeral', plugins: [minify()] }
 ]);
+
+// ES modules and CommonJS: the library, the core alone and each format, sharing one engine
+const formats = (await readdir(path.join(src, 'formats'))).filter((file) => file.endsWith('.js')).sort();
+const modules = await rollup({
+    input: {
+        numeral: core,
+        core: path.join(src, 'core.js'),
+        ...Object.fromEntries(formats.map((file) => [`formats/${file.slice(0, -3)}`, path.join(src, 'formats', file)]))
+    },
+    onwarn(warning) {
+        throw new Error(warning.message);
+    }
+});
+
+for (const [format, extension] of [
+    ['es', 'mjs'],
+    ['cjs', 'cjs']
+]) {
+    await modules.write({
+        dir: dist,
+        format,
+        banner,
+        generatedCode: 'es2015',
+        exports: 'auto',
+        entryFileNames: `[name].${extension}`,
+        chunkFileNames: `shared/[name].${extension}`
+    });
+}
+
+await modules.close();
 
 // numeral with every locale: exports numeral itself
 await build(path.join(src, 'locales.js'), pluginOutputs(path.join(dist, 'locales'), './'), true);
@@ -95,7 +126,11 @@ await writeFile(
     "import type { NumeralJSLocale } from './numeral.mjs';\n\ndeclare const locale: NumeralJSLocale;\n\nexport default locale;\n"
 );
 
+// a format is imported for what it does: it registers itself and exports nothing
+await writeFile(path.join(dist, 'format.d.mts'), 'export {};\n');
+await writeFile(path.join(dist, 'format.d.cts'), 'export {};\n');
+
 // the package is "type": "module"; this makes dist/*.js (the browser builds) load with require() too
 await writeFile(path.join(dist, 'package.json'), '{\n  "type": "commonjs"\n}\n');
 
-console.log(`Built ${pkg.name} ${pkg.version}: numeral, locales and ${locales.length} locale files.`);
+console.log(`Built ${pkg.name} ${pkg.version}: numeral, core, ${formats.length} formats, locales and ${locales.length} locale files.`);

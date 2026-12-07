@@ -1,8 +1,43 @@
 # Changelog
 
+## 1.1.0
+
+New formats and API. Nothing an existing pattern prints has changed: the output was compared with 1.0.0 over 59,400 combinations of values, patterns and locales.
+
+### Added
+
+Issue numbers refer to [adamwdraper/Numeral-js](https://github.com/adamwdraper/Numeral-js/issues).
+
+- Significant digits: `'@@@'` rounds to three digits that count, `'@@[@@]'` to two to four. Works with abbreviations, currency, percentages and bytes: `'$@@@a'` gives `$12.6k`, `$343k`, `$1.24m` (#194).
+- `[*]` prints as many decimals as the number has: `'0,0.[*]'`, and `'0.0[*]'` with a minimum (#560, #577).
+- Abbreviation symbols of your own, smallest unit first: `'0.0a[K,M,B,T]'`, `'0 a[k,M,G,T]'`, `'0.0 a[thousand,million]'`. The list also limits the units: `'0,0 a[k,m]'` never goes past millions (#652, #507, #136).
+- Byte units you choose: `'0.0 b[TB]'` always prints terabytes, `'0.0 b[KB,MB]'` stays within the list (#520).
+- Option `wholeBytes`: a plain count of bytes is printed without decimals (#460).
+- Time in the units you choose, with the letters `d`, `h`, `m`, `s` and `S`: `'hh:mm'`, `'mm:ss'`, `'d "days" h "hours"'` (#261, #319).
+- Fractions: `'0 0/0'` (`1 1/2`), `'0/0'` (`3/2`), more denominator digits with `'0 00/00'`, fixed denominators with `'0 0/8'`. `numeral('1 1/2')` and `numeral('3/4')` are read as fractions (#214).
+- SI prefixes from quecto to quetta: `'0.0 si"W"'` gives `1.5 kW`, `1.5 mA`, `2.2 µF` (#547).
+- Numbers in words: `'words'`, `'Words'`, `'WORDS'`, and `'$words'` for amounts of money. English, English with "and" (`en-gb`, `en-au`, `en-ie`, `en-za`), Indian English in lakh and crore (`en-in`) and Hindi (`hi`). Locale fields `words`, `currency.name` and `currency.subunit` add other languages (#325, #262).
+- Roman numerals: `'ROMAN'` and `'roman'` (#600).
+- Option and locale field `negative`: how a negative number is written when the pattern has no sign, as a template such as `'(n)'` or `'n-'` (#504).
+- Arithmetic that does not change the numeral: `plus()`, `minus()`, `times()` and `dividedBy()` return a new one.
+- `numeral-v2/core`: the library without the built-in formats, and `numeral-v2/formats/<name>` for each format, for smaller bundles.
+- `numeral.localeFromIntl(tag, settings)`: a locale definition built from the runtime's `Intl` data, for locales that are not bundled.
+- `numeral.extend(plugin, options)` installs a plugin once.
+- `npm run audit:locales` compares the bundled locales with `Intl`.
+
+### Changed
+
+- The ES module and CommonJS builds are split into files that share one engine (`dist/shared/`). Imports by package name are unchanged.
+- The documentation moved to https://numeraljs.netlify.app.
+
+### Notes
+
+- These patterns had no meaning before and are now interpreted: a pattern of `@` without a `0`; `[*]`; a list in brackets after `a`, `b` or `ib`; `si` after a number; `0/0`; and, in patterns without a `0`, the words `words` and `roman` and the letters `d`, `h`, `m`, `s` standing alone. Text next to a number, as in `'0,0 words'` or `'0 h'`, is printed as before.
+- A string that is a fraction, such as `'1/2'` or `'50/50'`, is now read as a number. It was `null` before.
+
 ## 1.0.0
 
-A rewrite of the library on a new engine. The API of Numeral.js 2.0.6 and of numeral-v2 0.0.x is kept. See the [migration guide](https://numeral-v2.netlify.app/guide/migration) for every behaviour change.
+A rewrite of the library on a new engine. The API of Numeral.js 2.0.6 and of numeral-v2 0.0.x is kept. See the [migration guide](https://numeraljs.netlify.app/guide/migration) for every behaviour change.
 
 ### Added
 

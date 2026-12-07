@@ -11,3 +11,9 @@ const same: typeof numeral = all;
 const options: numeral.NumeralJSOptions = numeral.options;
 
 export = { text, locale, same, options };
+
+import core = require('numeral-v2/core');
+import 'numeral-v2/formats/bytes';
+
+const coreValue: number | null = core(5).plus(1).value();
+void coreValue;

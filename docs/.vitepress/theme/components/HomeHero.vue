@@ -17,7 +17,9 @@ const presets: Preset[] = [
   { id: 'percent', label: 'percent', value: '0.2567', pattern: '0.0%', locale: 'en' },
   { id: 'bytes', label: 'bytes', value: '5368709120', pattern: '0.0 ib', locale: 'en' },
   { id: 'locale', label: 'locale', value: '1234567.891', pattern: '0,0.00 $', locale: 'de' },
-  { id: 'time', label: 'time', value: '63846', pattern: '00:00:00', locale: 'en' },
+  { id: 'time', label: 'time', value: '63846', pattern: 'hh:mm', locale: 'en' },
+  { id: 'words', label: 'words', value: '123456.5', pattern: '$Words', locale: 'en-in' },
+  { id: 'fraction', label: 'fraction', value: '2.375', pattern: '0 0/0', locale: 'en' },
 ]
 
 const active = ref(presets[0].id)

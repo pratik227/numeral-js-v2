@@ -13,8 +13,12 @@ import './formats/bps.js';
 import './formats/bytes.js';
 import './formats/currency.js';
 import './formats/exponential.js';
+import './formats/fraction.js';
 import './formats/ordinal.js';
 import './formats/percentage.js';
+import './formats/roman.js';
+import './formats/si.js';
 import './formats/time.js';
+import './formats/words.js';
 
 export default numeral;

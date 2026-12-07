@@ -83,6 +83,32 @@ numeral.validate('1.234,50', 'de') // true
 numeral.validate('12abc') // false
 ```
 
+### numeral.localeFromIntl()
+
+```ts
+numeral.localeFromIntl(tag: string | string[], settings?: {
+  currency?: string
+  currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name'
+  compactDisplay?: 'short' | 'long'
+}): LocaleDefinition
+```
+
+Builds a locale definition from the `Intl` data of the runtime, to pass to `numeral.register()`. Throws a `RangeError` for a tag `Intl` does not accept. See [Locales from Intl](/locales/intl).
+
+```js
+numeral.register('locale', 'is', numeral.localeFromIntl('is-IS', { currency: 'ISK' }))
+
+numeral(1234567.891, { locale: 'is' }).format('$0,0.00') // 'kr.1.234.567,89'
+```
+
+### numeral.extend()
+
+```ts
+numeral.extend(plugin: (numeral, options?) => void, options?): typeof numeral
+```
+
+Installs a plugin: a function that adds formats, locales or methods. A plugin is installed once, however often it is passed. See [Plugins](/guide/bundle-size#plugins).
+
 ### numeral.reset()
 
 ```ts
@@ -140,7 +166,7 @@ It also recognizes numerals created by another copy of the library, for example 
 | `numeral._` | [`Helpers`](/api/helpers) | Helper functions for formats. |
 
 ```js
-Object.keys(numeral.formats) // ["bps","bytes","currency","exponential","ordinal","percentage","time"]
+Object.keys(numeral.formats) // ["bps","bytes","currency","exponential","fraction","ordinal","percentage","roman","si","time","words"]
 ```
 
 ### Extending numerals

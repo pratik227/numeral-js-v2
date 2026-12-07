@@ -1,6 +1,6 @@
 ---
 title: Numbers
-description: Number patterns in numeral-v2 covering thousands delimiters, fixed and optional decimals, leading zeros, signs, parentheses and abbreviations (k, m, b, t) with forced units.
+description: Number patterns in numeral-v2 covering thousands delimiters, fixed, optional and unlimited decimals, significant digits, leading zeros, signs, negative styles and abbreviations (k, m, b, t) with forced units and your own symbols.
 ---
 
 # Numbers
@@ -41,6 +41,54 @@ Zeros after the point are the number of decimals. Brackets make them optional.
 - `0.0[00]`: at least one decimal, up to three.
 - `0[.]00`: two decimals, or none at all for whole numbers.
 
+### As many decimals as the number has
+
+`[*]` prints every decimal the number has. Zeros in front of it are a minimum.
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `10454.25623` | `'0,0.[*]'` | `10,454.25623` |
+| `123.674` | `'0,0.[*]'` | `123.674` |
+| `123` | `'0,0.[*]'` | `123` |
+| `123` | `'0.0[*]'` | `123.0` |
+| `123.4567` | `'0.0[*]'` | `123.4567` |
+| `'1.0000000000000000000001'` | `'0.[*]'` | `1.0000000000000000000001` |
+
+Nothing is rounded, so a [rounding mode](/guide/precision) has no effect here.
+
+## Significant digits
+
+Write the number with `@` instead of `0` to round to significant digits: each `@` is one digit that counts, wherever the decimal point is.
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `1234.5678` | `'@@@'` | `1230` |
+| `12.345678` | `'@@@'` | `12.3` |
+| `0.0012345` | `'@@@'` | `0.00123` |
+| `1.5` | `'@@@'` | `1.50` |
+| `1234567.891` | `'@,@@'` | `1,230,000` |
+| `9.996` | `'@@@'` | `10.0` |
+
+Digits in brackets are optional: `@@[@@]` is two to four significant digits, without trailing zeros.
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `1.5` | `'@@[@@]'` | `1.5` |
+| `1.23456` | `'@@[@@]'` | `1.235` |
+| `1` | `'@@[@@]'` | `1.0` |
+
+They combine with [abbreviations](#abbreviations), currency, percentages and bytes, which is where they are most useful: the number of digits stays the same whatever the size.
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `12600` | `'$@@@a'` | `$12.6k` |
+| `342622` | `'$@@@a'` | `$343k` |
+| `1242050` | `'$@@@a'` | `$1.24m` |
+| `0.12345` | `'@@@%'` | `12.3%` |
+| `1500` | `'@@@ b'` | `1.50 KB` |
+
+A pattern uses either `0` or `@`. In a pattern that has a `0`, an `@` is text.
+
 ## Leading zeros
 
 Zeros before the point (or before the first comma) are the minimum number of integer digits.
@@ -67,6 +115,19 @@ Zeros before the point (or before the first comma) are the minimum number of int
 | `-0.004` | `'(0.00)'` | `0.00` |
 
 A number that rounds to zero is not negative: you never get `-0.00` or `(0.00)`.
+
+### A negative style for every pattern
+
+When a pattern has no sign of its own, a negative number gets a minus in front. The [`negative` option](/guide/options#negative) changes that for every pattern at once. It is a template around the letter `n`:
+
+```js
+numeral(-1234.5, { negative: '(n)' }).format('$0,0.00') // '($1,234.50)'
+numeral(-1234.5, { negative: 'n-' }).format('0,0.00') // '1,234.50-'
+numeral(-0.05, { negative: '(n)' }).format('0%') // '(5%)'
+numeral(1234.5, { negative: '(n)' }).format('0,0.00') // '1,234.50'
+```
+
+A [locale](/locales/custom#negative-numbers) can carry the style too. A sign written in the pattern (`'(0)'`, `'0-'`, `'+0'`) always wins.
 
 ## Abbreviations
 
@@ -103,6 +164,29 @@ When rounding reaches the next unit, the next unit is used:
 | `150` | `'0.0 ak'` | `0.2 k` |
 | `1230974` | `'0.000 am'` | `1.231 m` |
 | `1500000000` | `'0 am'` | `1500 m` |
+
+### Your own symbols
+
+A list after `a` gives the symbols to print, smallest unit first. Use it for capitals, for SI-style letters or for words:
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `10000` | `'0a[K,M,B,T]'` | `10K` |
+| `1234567` | `'0.0a[K,M,B,T]'` | `1.2M` |
+| `45495404.22` | `'0 a[k,M,G,T]'` | `45 M` |
+| `1500000` | `'0.0 a[thousand,million,billion]'` | `1.5 million` |
+
+The list also limits the units. With two symbols, nothing larger than the second unit is used, and a unit left empty is skipped:
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `1500` | `'0.0 a[k,m]'` | `1.5 k` |
+| `1000000000` | `'0,0 a[k,m]'` | `1,000 m` |
+| `2500000000000` | `'0,0.0 a[k,m]'` | `2,500,000.0 m` |
+| `1500` | `'0,0a[,m,b]'` | `1,500` |
+| `1500000` | `'0.0a[,m,b]'` | `1.5m` |
+
+The symbols stand for the units of the [locale](/locales/custom#abbreviations-and-scale) in use: thousand, lakh and crore in `en-in`, for example. For prefixes below one (milli, micro) see [SI Prefixes](/formats/si).
 
 ### Other locales
 

@@ -1,6 +1,6 @@
 ---
 title: Time
-description: Duration patterns in numeral-v2 that format seconds as hours, minutes and seconds, with fractions of a second, grouped hours, negative durations, and parsing.
+description: Duration patterns in numeral-v2 that format seconds as hours, minutes and seconds, or in the units you choose (days, hours and minutes, minutes and seconds), with fractions of a second, grouped hours, negative durations, and parsing.
 ---
 
 # Time
@@ -66,13 +66,55 @@ numeral('0:01:30.5').value() // 90.5
 
 Three parts are hours, minutes and seconds. Two parts are minutes and seconds.
 
-## Days, or hours and minutes only
+## Choosing the units
 
-The time format always prints hours, minutes and seconds. For another layout, compute the parts and format them as numbers, or register a [custom format](/guide/custom-formats):
+A pattern of letters picks the units itself: `d` days, `h` hours, `m` minutes, `s` seconds. One letter prints the number as it is, two letters pad it to two digits.
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `34200` | `'hh:mm'` | `09:30` |
+| `34200` | `'h:mm'` | `9:30` |
+| `3725` | `'mm:ss'` | `62:05` |
+| `3725` | `'h:mm:ss'` | `1:02:05` |
+| `177000` | `'d:hh:mm:ss'` | `2:01:10:00` |
+| `177000` | `'d "days" h "hours" m "min"'` | `2 days 1 hours 10 min` |
+| `129600` | `'d"d" hh"h"'` | `1d 12h` |
+| `45` | `'s "seconds"'` | `45 seconds` |
+
+Two rules decide what is printed:
+
+- The **largest** unit in the pattern takes everything above it. Without `d`, the hours go past 24; without `h`, the minutes go past 60.
+- The value is rounded to the **smallest** unit in the pattern. `'hh:mm'` rounds to minutes.
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `90000` | `'h:mm'` | `25:00` |
+| `3725` | `'m "min"'` | `62 min` |
+| `34229` | `'hh:mm'` | `09:30` |
+| `34230` | `'hh:mm'` | `09:31` |
+| `-3725` | `'h:mm'` | `-1:02` |
+
+Rounding follows the [rounding mode](/guide/precision), so pass `'floor'` for a clock that only moves on when the minute is over:
 
 ```js
-const seconds = 200000
-const days = Math.floor(seconds / 86400)
-
-days + 'd ' + numeral(seconds % 86400).format('00:00:00') // '2d 7:33:20'
+numeral(34259).format('hh:mm') // '09:31'
+numeral(34259).format('hh:mm', 'floor') // '09:30'
 ```
+
+`S` after the seconds adds fractions of a second:
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `1.2345` | `'s.SSS "s"'` | `1.235 s` |
+| `3725.5` | `'mm:ss.S'` | `62:05.5` |
+
+Letters are units only in a pattern without a `0`. After a number they are text, as they always were:
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `5` | `'0 m'` | `5 m` |
+| `2.5` | `'0.0 h'` | `2.5 h` |
+
+::: tip
+`'00:00'` is the same as `'00:00:00'` and prints hours, minutes and seconds. For two parts, say which ones you mean: `'hh:mm'` or `'mm:ss'`.
+:::
