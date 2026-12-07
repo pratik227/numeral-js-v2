@@ -1,45 +1,37 @@
-// numeral.js locale configuration
-// locale : German in Switzerland (en-in)
+// numeral-v2 locale : English (India) (en-in)
+// author : Pratik Patel : https://github.com/pratik227
+// Also registered as 'in', the key numeral-v2 0.0.x used.
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../numeral.js';
+
+const locale = {
+    delimiters: {
+        thousands: ',',
+        decimal: '.'
+    },
+    // 12,34,56,789: the last three digits, then groups of two
+    grouping: [3, 2],
+    // a lakh is 10^5 and a crore 10^7
+    scale: {
+        lakh: 5,
+        crore: 7
+    },
+    abbreviations: {
+        thousand: 'k',
+        lakh: 'L',
+        crore: 'Cr'
+    },
+    ordinal: function (number) {
+        const b = number % 10;
+
+        return ~~((number % 100) / 10) === 1 ? 'th' : b === 1 ? 'st' : b === 2 ? 'nd' : b === 3 ? 'rd' : 'th';
+    },
+    currency: {
+        symbol: '₹'
     }
-}(this, function (numeral) {
-    numeral.register('locale', 'in', {
-        delimiters: {
-            thousands: ',',
-            decimal: '.'
-        },
-        trillion: 10000000,
-        billion: 999999999999999,
-        million: 100000,
-        regex: /(\d)(?=(\d\d)+\d$)/g,
-        abbreviations: {
-            thousand: 'k',
-            million: 'L',
-            billion: 'a',
-            trillion: 'Cr'
-        },
-        abbreviations_detail: {
-            thousand: 2,
-            million: 5,
-            billion: 25,
-            trillion: 7
-        },
-        ordinal: function (number) {
-            var b = number % 10;
-            return (~~(number % 100 / 10) === 1) ? 'th' :
-                (b === 1) ? 'st' :
-                    (b === 2) ? 'nd' :
-                        (b === 3) ? 'rd' : 'th';
-        },
-        currency: {
-            symbol: '\u20B9'
-        }
-    });
-}));
+};
+
+numeral.register('locale', 'en-in', locale);
+numeral.register('locale', 'in', locale);
+
+export default locale;

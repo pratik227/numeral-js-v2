@@ -1,31 +1,26 @@
-// numeral.js locale configuration
-// locale : Croatian
+// numeral-v2 locale : Bosnian (bs)
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../numeral.js';
+
+const locale = {
+    delimiters: {
+        thousands: '.',
+        decimal: ','
+    },
+    abbreviations: {
+        thousand: ' hilj.',
+        million: ' mil.',
+        billion: ' mlr.',
+        trillion: ' bil.'
+    },
+    ordinal: function () {
+        return '.';
+    },
+    currency: {
+        symbol: 'KM'
     }
-}(this, function (numeral) {
-    numeral.register('locale', 'bs', {
-        delimiters: {
-            thousands: '.',
-            decimal: ','
-        },
-        abbreviations: { // I found these here http://www.unicode.org/cldr/charts/28/verify/numbers/hr.html
-            thousand: 'tis',
-            million: 'mil',
-            billion: 'mlr',
-            trillion: 'bil'
-        },
-        ordinal: function (number) {
-            return '.';
-        },
-        currency: {
-            symbol: 'kn'
-        }
-    });
-}));
+};
+
+numeral.register('locale', 'bs', locale);
+
+export default locale;

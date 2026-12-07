@@ -10,8 +10,8 @@
 
 4. Add your tests to the files in `/tests`
 
-5. To test your tests, run `grunt`
+5. Run `npm test` while you work
 
-6. When all your tests are passing, run `grunt dist` to compile and minify all files
+6. When everything passes, run `npm run check` (lint, tests, build, built-file and type checks). `dist/` is built on publish and is not committed
 
 7. Submit a pull request to the `develop` branch.

@@ -1,47 +1,23 @@
-// numeral.js format configuration
-// format : BPS
+// numeral-v2 format : basis points
 // author : Jack Altiere : https://github.com/jaltiere
-// BPS format - http://www.investopedia.com/terms/b/basispoint.asp
+// http://www.investopedia.com/terms/b/basispoint.asp
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../core/numeral.js';
+
+numeral.register('format', 'bps', {
+    regexps: {
+        format: /BPS/,
+        unformat: /\d\s*BPS\s*\)?\s*$/
+    },
+    format: function (value, format, roundingFunction, context) {
+        const source = context && context.exact !== undefined ? context.exact : value;
+
+        // one basis point is a hundredth of a percent
+        return numeral._.numberToFormat(numeral._.scale(source, 4), format, roundingFunction);
+    },
+    unformat: function (string) {
+        const number = numeral._.stringToNumber(string);
+
+        return number === null ? null : Number(numeral._.scale(number, -4));
     }
-}(this, function (numeral) {
-    numeral.register('format', 'bps', {
-            regexps: {
-                format: /(BPS)/,
-                unformat: /(BPS)/
-            },
-            format: function(value, format, roundingFunction) {
-                var space = numeral._.includes(format, ' BPS') ? ' ' : '',
-                    output;
-
-                value = value * 10000;
-
-                // check for space before BPS
-                format = format.replace(/\s?BPS/, '');
-
-                output = numeral._.numberToFormat(value, format, roundingFunction);
-
-                if (numeral._.includes(output, ')')) {
-                    output = output.split('');
-
-                    output.splice(-1, 0, space + 'BPS');
-
-                    output = output.join('');
-                } else {
-                    output = output + space + 'BPS';
-                }
-
-                return output;
-            },
-            unformat: function(string) {
-                return +(numeral._.stringToNumber(string) * 0.0001).toFixed(15);
-            }
-        });
-}));
+});

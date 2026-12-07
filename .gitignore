@@ -30,3 +30,14 @@ node_modules/
 .sass-cache
 temp/
 npm-debug.log
+
+# --------------------
+# Build output
+# --------------------
+dist/
+coverage/
+*.tgz
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/.vitepress/.temp
+.playwright-mcp/
