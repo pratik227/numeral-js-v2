@@ -1,31 +1,26 @@
-// numeral.js locale configuration
-// locale : Romanian
+// numeral-v2 locale : Romanian (ro)
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../numeral.js';
+
+const locale = {
+    delimiters: {
+        thousands: '.',
+        decimal: ','
+    },
+    abbreviations: {
+        thousand: ' mii',
+        million: ' mil.',
+        billion: ' mld.',
+        trillion: ' tril.'
+    },
+    ordinal: function () {
+        return '.';
+    },
+    currency: {
+        symbol: 'lei'
     }
-}(this, function (numeral) {
-    numeral.register('locale', 'ro', {
-        delimiters: {
-            thousands: '.',
-            decimal: ','
-        },
-        abbreviations: { // I found these here http://www.unicode.org/cldr/charts/28/verify/numbers/ro.html
-            thousand: 'K',
-            million: 'mil',
-            billion: 'mld',
-            trillion: 'tril'
-        },
-        ordinal: function (number) {
-            return '.';
-        },
-        currency: {
-            symbol: 'L'
-        }
-    });
-}));
+};
+
+numeral.register('locale', 'ro', locale);
+
+export default locale;

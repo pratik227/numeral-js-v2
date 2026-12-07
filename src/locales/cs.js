@@ -1,32 +1,27 @@
-// numeral.js locale configuration
-// locale : czech (cs)
+// numeral-v2 locale : czech (cs)
 // author : Anatoli Papirovski : https://github.com/apapirovski
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../numeral.js';
+
+const locale = {
+    delimiters: {
+        thousands: ' ',
+        decimal: ','
+    },
+    abbreviations: {
+        thousand: 'tis.',
+        million: 'mil.',
+        billion: 'b',
+        trillion: 't'
+    },
+    ordinal: function () {
+        return '.';
+    },
+    currency: {
+        symbol: 'Kč'
     }
-}(this, function (numeral) {
-    numeral.register('locale', 'cs', {
-        delimiters: {
-            thousands: ' ',
-            decimal: ','
-        },
-        abbreviations: {
-            thousand: 'tis.',
-            million: 'mil.',
-            billion: 'b',
-            trillion: 't'
-        },
-        ordinal: function () {
-            return '.';
-        },
-        currency: {
-            symbol: 'Kč'
-        }
-    });
-}));
+};
+
+numeral.register('locale', 'cs', locale);
+
+export default locale;

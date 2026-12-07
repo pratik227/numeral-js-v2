@@ -1,32 +1,27 @@
-// numeral.js locale configuration
-// locale : norwegian (bokmål)
+// numeral-v2 locale : norwegian (bokmål)
 // author : Ove Andersen : https://github.com/azzlack
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../numeral.js';
+
+const locale = {
+    delimiters: {
+        thousands: ' ',
+        decimal: ','
+    },
+    abbreviations: {
+        thousand: 'k',
+        million: 'm',
+        billion: 'b',
+        trillion: 't'
+    },
+    ordinal: function () {
+        return '.';
+    },
+    currency: {
+        symbol: 'kr'
     }
-}(this, function (numeral) {
-    numeral.register('locale', 'no', {
-        delimiters: {
-            thousands: ' ',
-            decimal: ','
-        },
-        abbreviations: {
-            thousand: 'k',
-            million: 'm',
-            billion: 'b',
-            trillion: 't'
-        },
-        ordinal: function (number) {
-            return '.';
-        },
-        currency: {
-            symbol: 'kr'
-        }
-    });
-}));
+};
+
+numeral.register('locale', 'no', locale);
+
+export default locale;

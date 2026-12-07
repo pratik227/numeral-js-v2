@@ -1,32 +1,10 @@
-// numeral.js locale configuration
-// locale : simplified chinese (chs)
+// numeral-v2 locale : Chinese, simplified (chs)
 // author : badplum : https://github.com/badplum
+// The key numeral.js always used for simplified Chinese. Same data as zh-cn.
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
-    }
-}(this, function (numeral) {
-    numeral.register('locale', 'chs', {
-        delimiters: {
-            thousands: ',',
-            decimal: '.'
-        },
-        abbreviations: {
-            thousand: '千',
-            million: '百万',
-            billion: '十亿',
-            trillion: '兆'
-        },
-        ordinal: function (number) {
-            return '.';
-        },
-        currency: {
-            symbol: '¥'
-        }
-    });
-}));
+import numeral from '../numeral.js';
+import locale from './zh-cn.js';
+
+numeral.register('locale', 'chs', locale);
+
+export default locale;

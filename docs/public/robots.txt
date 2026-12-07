@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Machine-readable documentation for AI agents
+# /llms.txt        index of every page
+# /llms-full.txt   the complete docs in one file
+# /<page>.md       any page as Markdown

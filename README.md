@@ -1,119 +1,124 @@
-# Numeral.js V2
+# numeral-v2
 
-A javascript library for formatting and manipulating numbers.
+Format, parse and calculate with numbers in JavaScript. A maintained, dependency-free rewrite of [Numeral.js](https://github.com/adamwdraper/Numeral-js) with the same API.
 
 [![npm](https://img.shields.io/npm/v/numeral-v2.svg?label=numeral-v2)](https://www.npmjs.com/package/numeral-v2)
-[![npm](https://img.shields.io/npm/dt/numeral-v2.svg)](https://www.npmjs.com/package/numeral-v2)
+[![downloads](https://img.shields.io/npm/dt/numeral-v2.svg)](https://www.npmjs.com/package/numeral-v2)
+[![CI](https://github.com/pratik227/Numeral-js-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/pratik227/Numeral-js-v2/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/numeral-v2.svg)](./LICENSE)
 
-# Acknowledgement
-
-This Repository is forked from Numeral.js.
-
-# Contributing
-
-#### Important: Please create your branch from and submit pull requests to the `develop` branch.  All pull requests must include the appropriate tests.
-
-1. Fork the library
-
-2. Run `npm install` to install dependencies
-
-3. Create a new branch from `develop`
-
-4. Add your tests to the files in `/tests`
-
-5. To test your tests, run `grunt`
-
-6. When all your tests are passing, run `grunt dist` to compile and minify all files
-
-7. Submit a pull request to the `develop` branch.
-
-
-### Formats
-
-Formats now exist in their own files and act more or less as plugins. Check out the [bytes format](https://github.com/pratik227/Numeral-js-v2/blob/master/src/formats/bytes.js) for an example of how to create one.
-
-
-### Locales
-
-When naming locale files use the [ISO 639-1 language codes](http://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) supplemented by [ISO 3166-1](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country codes when necessary.
-
-### Locale translations will not be merged without unit tests.
-
-See [the english unit tests](https://github.com/pratik227/Numeral-js/blob/master/tests/locales/en-gb.js) for an example.
-
-
-Added abbreviations for thousands and millions using 'a' in the format
-
-
-# New parameters Added to the register functions
-
-# 1. Now you can pass the abbreviations numbers that will be user in numeral
-
-## Example
+**[Documentation](https://numeral-v2.netlify.app)** · [Playground](https://numeral-v2.netlify.app/playground) · [Migration from Numeral.js](https://numeral-v2.netlify.app/guide/migration) · [Changelog](./CHANGELOG.md)
 
 ```js
+import numeral from 'numeral-v2'
 
-numeral.register('locale', 'in', {
-        delimiters: {
-            thousands: ',',
-            decimal: '.'
-        },
-        trillion: 1000000000,
-        billion: 10000000,
-        million: 100000
-})
+numeral(1234567.891).format('0,0.00')   // '1,234,567.89'
+numeral(1234567.891).format('$0.0a')    // '$1.2m'
+numeral(0.256).format('0.0%')           // '25.6%'
+numeral(5368709120).format('0.0 ib')    // '5.0 GiB'
+numeral('$1.5k').value()                // 1500
+numeral(0.1).add(0.2).value()           // 0.3
 ```
 
-# 2. You can also Pass the regex that will be used to split the numbers.
+## Why
 
-## Example for Indian Country
+- **Patterns you can read**: `'$0,0.00'`, `'0.0a'`, `'0%'`, `'0 b'`, `'00:00:00'`, with any text around the number.
+- **Exact decimals**: `1.005` rounds to `1.01`, `0.1 + 0.2` is `0.3`, `1e-7` and `1e21` format correctly, BigInts and long strings keep every digit.
+- **48 locales** with fallbacks (`de-AT` uses `de`), per number or global.
+- **Indian numbering**: `12,34,567` grouping with lakh and crore.
+- **Parses what it prints**: `'$1,234.50'`, `'1.5k'`, `'25%'`, `'(1.234,5 €)'`.
+- **Modern packaging**: ES modules, CommonJS and a script-tag build, tree-shakeable locales, TypeScript types included.
+- **Over 100 issues** reported against Numeral.js fixed.
+
+## Install
+
+```bash
+npm install numeral-v2
+```
 
 ```js
-
-numeral.register('locale', 'in', {
-        delimiters: {
-            thousands: ',',
-            decimal: '.'
-        },
-        trillion: 1000000000,
-        billion: 10000000,
-        million: 100000,
-        regex: /(\d)(?=(\d\d)+\d$)/g,
-})
-
+import numeral from 'numeral-v2'            // ES modules
+const numeral = require('numeral-v2')       // CommonJS
 ```
 
-    Input - numeral(1290704).format("0,00") 
-    Output - 12,90,704
+```html
+<script src="https://unpkg.com/numeral-v2/dist/numeral.min.js"></script>
+```
 
-# 3. You can also pass the abbreviations_detail that will be used in stringToNumber
+## Formats
 
-## Example 
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `1234567.891` | `'0,0'` | `1,234,568` |
+| `1234567.891` | `'0,0.00'` | `1,234,567.89` |
+| `1234.5` | `'0.[00]'` | `1234.5` |
+| `1234567.891` | `'0.0a'` | `1.2m` |
+| `1234567.891` | `'$0,0.00'` | `$1,234,567.89` |
+| `-1234567.891` | `'($0,0)'` | `($1,234,568)` |
+| `0.2567` | `'0.00%'` | `25.67%` |
+| `1234567` | `'0.0 b'` | `1.2 MB` |
+| `1234567` | `'0.00 ib'` | `1.18 MiB` |
+| `21` | `'0o'` | `21st` |
+| `3725` | `'00:00:00'` | `1:02:05` |
+| `1234567.891` | `'0.00e+0'` | `1.23e+6` |
+| `1234567.891` | `'0,0 "units"'` | `1,234,568 units` |
+
+The full [pattern syntax](https://numeral-v2.netlify.app/formats/) is in the docs.
+
+## Locales
+
+English is built in. Import the others as you need them, or all at once from `numeral-v2/locales`.
 
 ```js
+import numeral from 'numeral-v2'
+import 'numeral-v2/locales/de'
+import 'numeral-v2/locales/en-in'
 
-numeral.register('locale', 'in', {
-        delimiters: {
-            thousands: ',',
-            decimal: '.'
-        },
-        trillion: 1000000000,
-        billion: 10000000,
-        million: 100000,
-        regex: /(\d)(?=(\d\d)+\d$)/g,
-        abbreviations: {
-            thousand: 'k',
-            million: 'l',
-            billion: 'cr',
-            trillion: 'a'
-        },
-        abbreviations_detail: {
-            thousand: 2,
-            million: 5,
-            billion: 7,
-            trillion: 9
-        }
-})
+// for one number
+numeral(1234567.891, { locale: 'de' }).format('0,0.00 $')     // '1.234.567,89 €'
+numeral(1234567.891, { locale: 'en-in' }).format('$0,0.00')   // '₹12,34,567.89'
+numeral(25000000, { locale: 'en-in' }).format('0.0a')         // '2.5Cr'
 
+// or globally
+numeral.locale('de')
+numeral(1234567.891).format('0,0.00')                         // '1.234.567,89'
 ```
 
+Bundled: `bg` `bs` `chs` `cs` `da-dk` `de` `de-ch` `el` `en` `en-au` `en-gb` `en-ie` `en-in` `en-za` `es` `es-es` `et` `fa` `fi` `fr` `fr-ca` `fr-ch` `hi` `hr` `hu` `id` `it` `ja` `ko` `lv` `nl-be` `nl-nl` `no` `pl` `pt-br` `pt-pt` `ro` `ru` `ru-ua` `sk` `sl` `sr` `sv-se` `th` `tr` `uk-ua` `vi` `zh-cn` `zh-tw`. [Write your own](https://numeral-v2.netlify.app/locales/custom) in a few lines.
+
+## Rounding and arithmetic
+
+```js
+numeral(1.005).format('0.00')              // '1.01'
+numeral(2.5).format('0', 'halfEven')       // '2'
+numeral(1.999).format('0.00', 'trunc')     // '1.99'
+numeral(1.15).format('0.0', Math.floor)    // '1.1'
+
+numeral(19.99).multiply(3).format('$0,0.00')            // '$59.97'
+numeral('9007199254740993').add(1).format('0,0')        // '9,007,199,254,740,994'
+```
+
+## Coming from Numeral.js
+
+Replace `numeral` with `numeral-v2` in your imports and remove `@types/numeral`. The API is the same. The [migration guide](https://numeral-v2.netlify.app/guide/migration) lists the bug fixes that change output, such as `numeral(-2.5).format('0')` now giving `-3`.
+
+Locales written for numeral-v2 0.0.x, including the `in` key and the `million` / `billion` / `trillion` / `regex` fields, keep working.
+
+## AI assistants and agents
+
+The docs are available as [`llms.txt`](https://numeral-v2.netlify.app/llms.txt), [`llms-full.txt`](https://numeral-v2.netlify.app/llms-full.txt) and as Markdown by appending `.md` to any page URL. The package ships an `llms.txt` too. See [Use with AI](https://numeral-v2.netlify.app/ai/).
+
+## Development
+
+```bash
+npm install
+npm test            # unit tests (Vitest)
+npm run check       # lint, tests, build, built-file and type checks
+npm run docs:dev    # docs site (run npm install in docs/ first)
+```
+
+Pull requests are welcome. Please add tests for what you change. See [AGENTS.md](./AGENTS.md) for the repository layout.
+
+## License and credits
+
+[MIT](./LICENSE). numeral-v2 is based on [Numeral.js](https://github.com/adamwdraper/Numeral-js) by Adam Draper and its contributors, including the authors of the locale files, who are credited in each file.

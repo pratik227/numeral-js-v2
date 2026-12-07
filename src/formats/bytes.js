@@ -1,91 +1,93 @@
-// numeral.js format configuration
-// format : bytes
-// author : Adam Draper : https://github.com/adamwdraper
+// numeral-v2 format : bytes
+// '0b' counts in thousands (KB, MB, GB), '0ib' in 1024s (KiB, MiB, GiB).
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../core/numeral.js';
+import { divide, fromBigInt, toDecimal, toString } from '../core/decimal.js';
+import { roundForPattern } from '../core/format.js';
+
+const decimal = {
+    base: 1000,
+    suffixes: ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+};
+const binary = {
+    base: 1024,
+    suffixes: ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB']
+};
+
+// `b` or `ib` right after the number, and not the start of a word
+const TOKEN = /([0\]\s])(i?b)(?![A-Za-z])/;
+
+// a byte suffix closing the string: "5 MB" and "(7.3GiB)", but not "USD 100" or "GBP 5"
+const SUFFIX = /(\d\s*)([KkMGTPEZY]i?)?B(\s*\)?\s*)$/;
+
+function scaleTo(dec, bytes, power) {
+    if (!power) {
+        return dec;
     }
-}(this, function (numeral) {
-    var decimal = {
-            base: 1000,
-            suffixes: ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
-        },
-        binary = {
-            base: 1024,
-            suffixes: ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB']
-        };
 
-    var allSuffixes =  decimal.suffixes.concat(binary.suffixes.filter(function (item) {
-            return decimal.suffixes.indexOf(item) < 0;
-        }));
-        var unformatRegex = allSuffixes.join('|');
-        // Allow support for BPS (http://www.investopedia.com/terms/b/basispoint.asp)
-        unformatRegex = '(' + unformatRegex.replace('B', 'B(?!PS)') + ')';
+    return divide(dec, fromBigInt(BigInt(bytes.base) ** BigInt(power))).dec;
+}
 
-    numeral.register('format', 'bytes', {
-        regexps: {
-            format: /([0\s]i?b)/,
-            unformat: new RegExp(unformatRegex)
-        },
-        format: function(value, format, roundingFunction) {
-            var output,
-                bytes = numeral._.includes(format, 'ib') ? binary : decimal,
-                suffix = numeral._.includes(format, ' b') || numeral._.includes(format, ' ib') ? ' ' : '',
-                power,
-                min,
-                max;
+numeral.register('format', 'bytes', {
+    regexps: {
+        format: TOKEN,
+        unformat: SUFFIX
+    },
+    format: function (value, format, roundingFunction, context) {
+        const source = context && context.exact !== undefined ? context.exact : value;
+        const bytes = TOKEN.exec(format)[2] === 'ib' ? binary : decimal;
+        const last = bytes.suffixes.length - 1;
 
-            // check for space before
-            format = format.replace(/\s?i?b/, '');
+        if (source === Infinity || source === -Infinity) {
+            return numeral._.numberToFormat(
+                source,
+                format.replace(TOKEN, '$1' + numeral._.literal(bytes.suffixes[last])),
+                roundingFunction
+            );
+        }
 
-            for (power = 0; power <= bytes.suffixes.length; power++) {
-                min = Math.pow(bytes.base, power);
-                max = Math.pow(bytes.base, power + 1);
+        const dec = toDecimal(source);
+        const magnitude = Math.abs(Number(toString(dec)));
+        let power = 0;
 
-                if (value === null || value === 0 || value >= min && value < max) {
-                    suffix += bytes.suffixes[power];
+        // the sign plays no part in choosing the unit: -2048 bytes are -2 KiB
+        while (power < last && magnitude >= Math.pow(bytes.base, power + 1)) {
+            power++;
+        }
 
-                    if (min > 0) {
-                        value = value / min;
-                    }
+        let scaled = scaleTo(dec, bytes, power);
 
-                    break;
-                }
+        // 999,999 bytes as '0.0b' would round to "1000.0 KB": that is 1.0 MB
+        while (power < last) {
+            const rounded = roundForPattern(scaled, format, roundingFunction);
+
+            if (Number(rounded.int) < bytes.base) {
+                break;
             }
 
-            output = numeral._.numberToFormat(value, format, roundingFunction);
+            power++;
+            scaled = scaleTo(dec, bytes, power);
+        }
 
-            return output + suffix;
-        },
-        unformat: function(string) {
-            var value = numeral._.stringToNumber(string),
-                power,
-                bytesMultiplier;
+        return numeral._.numberToFormat(
+            toString(scaled),
+            format.replace(TOKEN, '$1' + numeral._.literal(bytes.suffixes[power])),
+            roundingFunction
+        );
+    },
+    unformat: function (string) {
+        const match = SUFFIX.exec(string);
+        const prefix = match[2] || '';
+        // without the suffix, so its B is not read as the abbreviation for a billion
+        const value = numeral._.stringToNumber(string.slice(0, match.index) + match[1] + match[3]);
 
-            if (value) {
-                for (power = decimal.suffixes.length - 1; power >= 0; power--) {
-                    if (numeral._.includes(string, decimal.suffixes[power])) {
-                        bytesMultiplier = Math.pow(decimal.base, power);
-
-                        break;
-                    }
-
-                    if (numeral._.includes(string, binary.suffixes[power])) {
-                        bytesMultiplier = Math.pow(binary.base, power);
-
-                        break;
-                    }
-                }
-
-                value *= (bytesMultiplier || 1);
-            }
-
+        if (!value || !prefix) {
             return value;
         }
-    });
-}));
+
+        const bytes = prefix.length === 2 ? binary : decimal;
+        const power = 'KMGTPEZY'.indexOf(prefix[0].toUpperCase()) + 1;
+
+        return value * Math.pow(bytes.base, power);
+    }
+});

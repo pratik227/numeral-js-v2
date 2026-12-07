@@ -1,55 +1,150 @@
 {
   "name": "numeral-v2",
-  "version": "0.0.12",
-  "description": "Format and manipulate numbers.",
-  "author": {
-    "name": "Pratik Patel",
-    "url": "https://github.com/pratik227"
-  },
+  "version": "1.0.0",
+  "description": "Format, parse and calculate with numbers: currencies, percentages, bytes, abbreviations, Indian lakh/crore grouping and 48 locales. A maintained, dependency-free rewrite of Numeral.js.",
   "keywords": [
     "numeral",
+    "numeral.js",
     "number",
     "format",
-    "time",
-    "money",
-    "percentage"
+    "unformat",
+    "currency",
+    "percentage",
+    "bytes",
+    "abbreviation",
+    "locale",
+    "i18n",
+    "indian",
+    "lakh",
+    "crore",
+    "rupee",
+    "bigint"
   ],
-  "main": "./numeral.js",
-  "engines": {
-    "node": "*"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/pratik227/Numeral-js-v2"
-  },
+  "homepage": "https://numeral-v2.netlify.app",
   "bugs": {
     "url": "https://github.com/pratik227/Numeral-js-v2/issues"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pratik227/Numeral-js-v2.git"
+  },
   "license": "MIT",
-  "devDependencies": {
-    "chai": "^3.5.0",
-    "grunt": "latest",
-    "grunt-contrib-copy": "^1.0.0",
-    "grunt-contrib-jshint": "latest",
-    "grunt-contrib-nodeunit": "1.0.0",
-    "grunt-contrib-uglify": "latest",
-    "grunt-karma": "^2.0.0",
-    "grunt-mocha-test": "^0.13.2",
-    "grunt-saucelabs": "*",
-    "grunt-string-replace": "^1.3.1",
-    "karma": "^1.3.0",
-    "karma-chai": "^0.1.0",
-    "karma-chrome-launcher": "^2.0.0",
-    "karma-firefox-launcher": "^1.0.0",
-    "karma-mocha": "^1.3.0",
-    "karma-mocha-reporter": "^2.2.1",
-    "karma-sauce-launcher": "^1.1.0",
-    "load-grunt-tasks": "^3.5.2",
-    "mocha": "^3.1.2",
-    "uglify-js": "latest"
+  "author": "Pratik Patel (https://github.com/pratik227)",
+  "contributors": [
+    "Adam Draper (https://github.com/adamwdraper)"
+  ],
+  "type": "module",
+  "sideEffects": true,
+  "main": "./dist/numeral.cjs",
+  "module": "./dist/numeral.mjs",
+  "types": "./dist/numeral.d.cts",
+  "unpkg": "./dist/numeral.min.js",
+  "jsdelivr": "./dist/numeral.min.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/numeral.d.mts",
+        "default": "./dist/numeral.mjs"
+      },
+      "require": {
+        "types": "./dist/numeral.d.cts",
+        "default": "./dist/numeral.cjs"
+      }
+    },
+    "./locales": {
+      "import": {
+        "types": "./dist/numeral.d.mts",
+        "default": "./dist/locales.mjs"
+      },
+      "require": {
+        "types": "./dist/numeral.d.cts",
+        "default": "./dist/locales.cjs"
+      }
+    },
+    "./locales/*.js": {
+      "import": {
+        "types": "./dist/locale.d.mts",
+        "default": "./dist/locales/*.mjs"
+      },
+      "require": {
+        "types": "./dist/locale.d.cts",
+        "default": "./dist/locales/*.cjs"
+      }
+    },
+    "./locales/*": {
+      "import": {
+        "types": "./dist/locale.d.mts",
+        "default": "./dist/locales/*.mjs"
+      },
+      "require": {
+        "types": "./dist/locale.d.cts",
+        "default": "./dist/locales/*.cjs"
+      }
+    },
+    "./numeral": {
+      "import": {
+        "types": "./dist/numeral.d.mts",
+        "default": "./dist/numeral.mjs"
+      },
+      "require": {
+        "types": "./dist/numeral.d.cts",
+        "default": "./dist/numeral.cjs"
+      }
+    },
+    "./numeral.js": {
+      "import": {
+        "types": "./dist/numeral.d.mts",
+        "default": "./dist/numeral.mjs"
+      },
+      "require": {
+        "types": "./dist/numeral.d.cts",
+        "default": "./dist/numeral.cjs"
+      }
+    },
+    "./locales.js": {
+      "import": {
+        "types": "./dist/numeral.d.mts",
+        "default": "./dist/locales.mjs"
+      },
+      "require": {
+        "types": "./dist/numeral.d.cts",
+        "default": "./dist/locales.cjs"
+      }
+    },
+    "./min/numeral.min.js": "./dist/numeral.min.js",
+    "./min/locales.min.js": "./dist/locales.min.js",
+    "./min/locales/*.min.js": "./dist/locales/*.min.js",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   },
+  "files": [
+    "dist",
+    "src",
+    "llms.txt",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "grunt"
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:dist": "node scripts/smoke.mjs",
+    "test:types": "tsc -p tests/types",
+    "lint": "eslint .",
+    "check": "npm run lint && npm test && npm run build && npm run test:dist && npm run test:types",
+    "docs:dev": "npm --prefix docs run dev",
+    "docs:build": "npm --prefix docs run build",
+    "prepublishOnly": "npm run check"
   },
-  "ender": "./ender.js"
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@rollup/plugin-terser": "^1.1.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "rollup": "^4.70.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=12.20"
+  }
 }

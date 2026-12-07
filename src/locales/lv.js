@@ -1,32 +1,27 @@
-// numeral.js locale configuration
-// locale : Latvian (lv)
+// numeral-v2 locale : Latvian (lv)
 // author : Lauris Bukšis-Haberkorns : https://github.com/Lafriks
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
+import numeral from '../numeral.js';
+
+const locale = {
+    delimiters: {
+        thousands: ' ',
+        decimal: ','
+    },
+    abbreviations: {
+        thousand: ' tūkst.',
+        million: ' milj.',
+        billion: ' mljrd.',
+        trillion: ' trilj.'
+    },
+    ordinal: function () {
+        return '.';
+    },
+    currency: {
+        symbol: '€'
     }
-}(this, function (numeral) {
-    numeral.register('locale', 'lv', {
-        delimiters: {
-            thousands: ' ',
-            decimal: ','
-        },
-        abbreviations: {
-            thousand: ' tūkst.',
-            million: ' milj.',
-            billion: ' mljrd.',
-            trillion: ' trilj.'
-        },
-        ordinal: function (number) {
-            return '.';
-        },
-        currency: {
-            symbol: '€'
-        }
-    });
-}));
+};
+
+numeral.register('locale', 'lv', locale);
+
+export default locale;

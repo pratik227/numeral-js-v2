@@ -1,46 +1,66 @@
-// numeral.js format configuration
-// format : exponential
-// author : Adam Draper : https://github.com/adamwdraper
+// numeral-v2 format : exponential
+// 1234 as '0.00e+0' is "1.23e+3".
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
-    }
-}(this, function (numeral) {
-    numeral.register('format', 'exponential', {
-        regexps: {
-            format: /(e\+|e-)/,
-            unformat: /(e\+|e-)/
-        },
-        format: function(value, format, roundingFunction) {
-            var output,
-                exponential = typeof value === 'number' && !numeral._.isNaN(value) ? value.toExponential() : '0e+0',
-                parts = exponential.split('e');
+import numeral from '../core/numeral.js';
+import { isZero, shift, toDecimal, toString } from '../core/decimal.js';
+import { roundForPattern } from '../core/format.js';
 
-            format = format.replace(/e[\+|\-]{1}0/, '');
+const TOKEN = /e[+-]0/;
+const WRITTEN = /(\d\s?)e([+-]?\d+)/i;
 
-            output = numeral._.numberToFormat(Number(parts[0]), format, roundingFunction);
+// beyond this a double is Infinity or 0 anyway
+const MAX_EXPONENT = 400;
 
-            return output + 'e' + parts[1];
-        },
-        unformat: function(string) {
-            var parts = numeral._.includes(string, 'e+') ? string.split('e+') : string.split('e-'),
-                value = Number(parts[0]),
-                power = Number(parts[1]);
+numeral.register('format', 'exponential', {
+    regexps: {
+        format: TOKEN,
+        unformat: WRITTEN
+    },
+    format: function (value, format, roundingFunction, context) {
+        const source = context && context.exact !== undefined ? context.exact : value;
 
-            power = numeral._.includes(string, 'e-') ? power *= -1 : power;
-
-            function cback(accum, curr, currI, O) {
-                var corrFactor = numeral._.correctionFactor(accum, curr),
-                    num = (accum * corrFactor) * (curr * corrFactor) / (corrFactor * corrFactor);
-                return num;
-            }
-
-            return numeral._.reduce([value, Math.pow(10, power)], cback, 1);
+        if (source === Infinity || source === -Infinity) {
+            return numeral._.numberToFormat(source, format.replace(TOKEN, ''), roundingFunction);
         }
-    });
-}));
+
+        const dec = toDecimal(source);
+        let exponent = 0;
+
+        if (!isZero(dec)) {
+            // where the first significant digit is
+            exponent = dec.int !== '0' ? dec.int.length - 1 : -(dec.frac.search(/[1-9]/) + 1);
+        }
+
+        let mantissa = shift(dec, -exponent);
+
+        // 9.99 as '0.0e+0' rounds to 10.0: that is 1.0e+1
+        if (roundForPattern(mantissa, format.replace(TOKEN, ''), roundingFunction).int.length > 1) {
+            exponent++;
+            mantissa = shift(dec, -exponent);
+        }
+
+        return numeral._.numberToFormat(
+            toString(mantissa),
+            format.replace(TOKEN, numeral._.literal('e' + (exponent < 0 ? '-' : '+') + Math.abs(exponent))),
+            roundingFunction
+        );
+    },
+    unformat: function (string) {
+        const match = WRITTEN.exec(string);
+        const power = parseInt(match[2], 10);
+        const mantissa = numeral._.stringToNumber(
+            string.slice(0, match.index) + match[1] + string.slice(match.index + match[0].length)
+        );
+
+        if (mantissa === null || mantissa === 0) {
+            return mantissa;
+        }
+
+        if (Math.abs(power) > MAX_EXPONENT) {
+            return power < 0 ? 0 : mantissa < 0 ? -Infinity : Infinity;
+        }
+
+        // moving the decimal point is exact where multiplying by Math.pow(10, power) is not
+        return Number(numeral._.scale(mantissa, power));
+    }
+});

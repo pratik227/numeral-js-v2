@@ -1,33 +1,34 @@
-// numeral.js format configuration
-// format : ordinal
-// author : Adam Draper : https://github.com/adamwdraper
+// numeral-v2 format : ordinal
+// '0o' is "1st", "2nd", "3rd" in English. 'o' on its own gives just the suffix.
 
-(function (global, factory) {
-    if (typeof define === 'function' && define.amd) {
-        define(['../numeral'], factory);
-    } else if (typeof module === 'object' && module.exports) {
-        factory(require('../numeral'));
-    } else {
-        factory(global.numeral);
-    }
-}(this, function (numeral) {
-    numeral.register('format', 'ordinal', {
-        regexps: {
-            format: /(o)/
-        },
-        format: function(value, format, roundingFunction) {
-            var locale = numeral.locales[numeral.options.currentLocale],
-                output,
-                ordinal = numeral._.includes(format, ' o') ? ' ' : '';
+import numeral from '../core/numeral.js';
 
-            // check for space before
-            format = format.replace(/\s?o/, '');
+// an `o` right after the number, so words containing an o are left alone
+const TOKEN = /([0\]]\s?)o(?![A-Za-z])/;
+const ALONE = /^\s*o\s*$/;
 
-            ordinal += locale.ordinal(value);
+numeral.register('format', 'ordinal', {
+    regexps: {
+        format: /^\s*o\s*$|[0\]]\s?o(?![A-Za-z])/
+    },
+    format: function (value, format, roundingFunction, context) {
+        const pattern = format.replace(TOKEN, '$1');
+        // the suffix belongs to the number that is printed: 1.6 as '0o' is "2nd"
+        const printed = Math.abs(Number(numeral._.toFixed(value, 0, roundingFunction)));
+        const suffix = numeral.localeData().ordinal(printed);
 
-            output = numeral._.numberToFormat(value, format, roundingFunction);
-
-            return output + ordinal;
+        if (ALONE.test(format)) {
+            return suffix;
         }
-    });
-}));
+
+        return numeral._.numberToFormat(
+            context && context.exact !== undefined ? context.exact : value,
+            pattern === format
+                ? format
+                : format.replace(TOKEN, function (match, lead) {
+                      return lead + numeral._.literal(suffix);
+                  }),
+            roundingFunction
+        );
+    }
+});
