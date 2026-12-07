@@ -1,6 +1,6 @@
 ---
 title: Options
-description: Global and per-number options in numeral-v2, including locale, default, zero and null formats, percentage scaling, rounding, currency symbol and non-breaking spaces. How to reset them.
+description: Global and per-number options in numeral-v2, including locale, default, zero and null formats, percentage scaling, rounding, currency symbol, non-breaking spaces, the negative style and whole bytes. How to reset them.
 ---
 
 # Options
@@ -26,6 +26,8 @@ numeral(1234.5, { locale: 'fr', currencySymbol: 'CHF' }).format('0,0.00 $') // '
 | [`rounding`](#rounding) | `null` (`halfExpand`) | `{ rounding }` or `format(pattern, rounding)` | `numeral.options.rounding` |
 | [`currencySymbol`](#currencysymbol) | `null` (the locale's) | `{ currencySymbol }` | `numeral.options.currencySymbol` |
 | [`nonBreakingSpace`](#nonbreakingspace) | `false` | `{ nonBreakingSpace }` | `numeral.options.nonBreakingSpace` |
+| [`negative`](#negative) | `null` (the locale's, `'-n'`) | `{ negative }` | `numeral.options.negative` |
+| [`wholeBytes`](#wholebytes) | `false` | `{ wholeBytes }` | `numeral.options.wholeBytes` |
 
 Options given to a numeral stay with it and with its clones, and apply to parsing its input as well as to formatting.
 
@@ -108,6 +110,27 @@ text.includes('\u00a0') // true
 ```
 
 Strings with non-breaking or narrow spaces are always [parsed](/guide/parsing) correctly, whatever this option says.
+
+## negative
+
+How a negative number is written when the pattern has no sign of its own: a template around the letter `n`. `'-n'` is the default, `'(n)'` is the accounting style and `'n-'` puts the minus behind.
+
+```js
+numeral(-1234.5, { negative: '(n)' }).format('$0,0.00') // '($1,234.50)'
+numeral(-1234.5, { negative: 'n-' }).format('0,0.00') // '1,234.50-'
+numeral(-1234.5, { negative: '(n)' }).format('+0,0.00') // '-1,234.50'
+```
+
+The last pattern has a sign of its own, which wins. A [locale](/locales/custom#negative-numbers) can set the style as well; the option overrides it.
+
+## wholeBytes
+
+Prints a plain count of [bytes](/formats/bytes#whole-bytes) without decimals, while KB and larger keep the decimals of the pattern.
+
+```js
+numeral(512, { wholeBytes: true }).format('0.0 b') // '512 B'
+numeral(1536, { wholeBytes: true }).format('0.0 b') // '1.5 KB'
+```
 
 ## Reset
 

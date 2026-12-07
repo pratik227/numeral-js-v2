@@ -14,7 +14,7 @@ const features: Feature[] = [
   {
     icon: 'i-solar-hashtag-square-bold-duotone',
     title: 'Patterns you can read',
-    details: "'$0,0.00', '0.0a', '0%', '0 b', '00:00:00'. Write the number the way it should look, with any text around it.",
+    details: "'$0,0.00', '0.0a', '0%', '0 b', 'hh:mm', '0 0/0', 'words'. Write the number the way it should look, with any text around it.",
     link: '/formats/',
     tone: 1,
     wide: true,
@@ -50,7 +50,7 @@ const features: Feature[] = [
   {
     icon: 'i-solar-box-minimalistic-bold-duotone',
     title: 'ESM, CommonJS, script tag',
-    details: 'Zero dependencies, tree-shakeable locales and TypeScript types included.',
+    details: 'Zero dependencies, a core you can import without formats, and TypeScript types included.',
     link: '/guide/getting-started',
     tone: 2,
   },

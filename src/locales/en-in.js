@@ -27,7 +27,18 @@ const locale = {
         return ~~((number % 100) / 10) === 1 ? 'th' : b === 1 ? 'st' : b === 2 ? 'nd' : b === 3 ? 'rd' : 'th';
     },
     currency: {
-        symbol: '₹'
+        symbol: '₹',
+        name: ['rupee', 'rupees'],
+        subunit: ['paisa', 'paise']
+    },
+    // "twelve lakh thirty-four thousand five hundred and sixty-seven"
+    words: {
+        hundredAnd: true,
+        units: [
+            [3, 'thousand'],
+            [5, 'lakh'],
+            [7, 'crore']
+        ]
     }
 };
 

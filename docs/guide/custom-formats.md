@@ -111,28 +111,6 @@ numeral.register('format', 'phone', {
 numeral(5551234567).format('(000) 000-0000') // '(555) 123-4567'
 ```
 
-Roman numerals:
-
-```js
-numeral.register('format', 'roman', {
-  regexps: { format: /^roman$/ },
-  format(value) {
-    const table = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
-    let rest = Math.round(Math.abs(value))
-    let out = ''
-    for (const [size, letters] of table) {
-      while (rest >= size) {
-        out += letters
-        rest -= size
-      }
-    }
-    return out
-  },
-})
-
-numeral(2026).format('roman') // 'MMXXVI'
-```
-
 ## Replacing a built-in format
 
 Because your formats are asked first, a format whose expression matches a built-in pattern takes it over. This one prints percentages with a narrow space before the sign:

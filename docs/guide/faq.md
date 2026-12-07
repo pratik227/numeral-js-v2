@@ -54,11 +54,12 @@ numeral(1.999).format('0.00', Math.floor) // '1.99'
 
 ## Can I format to significant digits?
 
-Patterns describe decimals, not significant digits. Round first with JavaScript and format the result:
+Yes. Write the number with `@` instead of `0`: each `@` is one [significant digit](/formats/numbers#significant-digits).
 
 ```js
-numeral(Number((123456).toPrecision(2))).format('0,0') // '120,000'
-numeral(Number((0.0012345).toPrecision(2))).format('0.[000000]') // '0.0012'
+numeral(123456).format('@,@') // '120,000'
+numeral(0.0012345).format('@@') // '0.0012'
+numeral(1242050).format('$@@@a') // '$1.24m'
 ```
 
 ## How do I always show the sign?
@@ -84,11 +85,25 @@ Yes, when you pass them as a string or a BigInt. See [Rounding & Precision](/gui
 
 ## Can numbers be written out in words?
 
-No. numeral-v2 formats digits. Spelling out numbers depends heavily on the language and is out of scope.
+Yes, with the [`words` pattern](/formats/words), in English, Indian English and Hindi. Other languages can be [added to a locale](/locales/custom#words).
+
+```js
+numeral(1234).format('words') // 'one thousand two hundred thirty-four'
+numeral(1234.5).format('$words') // 'one thousand two hundred thirty-four dollars and fifty cents'
+numeral(123456, { locale: 'en-in' }).format('Words') // 'One Lakh Twenty-Three Thousand Four Hundred and Fifty-Six'
+```
 
 ## How big is it?
 
-About 9 kB minified and gzipped, without dependencies. Each locale adds a few hundred bytes, and you only bundle the ones you import.
+About 14 kB minified and gzipped with every format, without dependencies. The [core alone](/guide/bundle-size) is about 10 kB, and each format you add is between 0.3 and 1.5 kB. Each locale adds a few hundred bytes, and you only bundle the ones you import.
+
+## Do I need it, or is `Intl.NumberFormat` enough?
+
+Often `Intl` is enough. See [numeral-v2 or Intl?](/guide/intl) for an honest comparison.
+
+## Do `add()` and `multiply()` change the numeral?
+
+Yes, as in Numeral.js. `plus()`, `minus()`, `times()` and `dividedBy()` do the same calculation and [return a new numeral](/guide/arithmetic#without-changing-the-numeral).
 
 ## Does it work with React, Vue, Svelte, Angular…?
 

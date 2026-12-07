@@ -19,9 +19,11 @@ The global options object. Change a property to change the default for every num
 | `rounding` | `RoundingMode \| RoundingFunction \| null` | `null` | The default rounding. `null` is `'halfExpand'`. |
 | `currencySymbol` | `string \| null` | `null` | Replaces the locale's currency symbol. |
 | `nonBreakingSpace` | `boolean` | `false` | Print spaces as non-breaking spaces. |
+| `negative` | `string \| null` | `null` | How a negative number is written when the pattern has no sign: `'-n'`, `'(n)'`, `'n-'`. `null` uses the locale's. |
+| `wholeBytes` | `boolean` | `false` | Print a plain count of bytes without decimals. |
 
 ```js
-numeral.options // {"currentLocale":"en","zeroFormat":null,"nullFormat":null,"defaultFormat":"0,0","scalePercentBy100":true,"rounding":null,"currencySymbol":null,"nonBreakingSpace":false}
+numeral.options // {"currentLocale":"en","zeroFormat":null,"nullFormat":null,"defaultFormat":"0,0","scalePercentBy100":true,"rounding":null,"currencySymbol":null,"nonBreakingSpace":false,"negative":null,"wholeBytes":false}
 ```
 
 ## Per-number options
@@ -38,6 +40,8 @@ interface InstanceOptions {
   rounding?: RoundingMode | RoundingFunction | null
   currencySymbol?: string | null
   nonBreakingSpace?: boolean
+  negative?: string | null
+  wholeBytes?: boolean
 }
 ```
 

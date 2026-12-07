@@ -22,7 +22,13 @@ const locale = {
                     (b === 3) ? 'rd' : 'th';
     },
     currency: {
-        symbol: 'R'
+        symbol: 'R',
+        name: ['rand', 'rand'],
+        subunit: ['cent', 'cents']
+    },
+    // "one hundred and one"
+    words: {
+        hundredAnd: true
     }
 };
 

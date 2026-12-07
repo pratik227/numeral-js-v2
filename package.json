@@ -1,6 +1,6 @@
 {
   "name": "numeral-v2",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Format, parse and calculate with numbers: currencies, percentages, bytes, abbreviations, Indian lakh/crore grouping and 48 locales. A maintained, dependency-free rewrite of Numeral.js.",
   "keywords": [
     "numeral",
@@ -20,7 +20,7 @@
     "rupee",
     "bigint"
   ],
-  "homepage": "https://numeral-v2.netlify.app",
+  "homepage": "https://numeraljs.netlify.app",
   "bugs": {
     "url": "https://github.com/pratik227/Numeral-js-v2/issues"
   },
@@ -81,6 +81,36 @@
         "default": "./dist/locales/*.cjs"
       }
     },
+    "./core": {
+      "import": {
+        "types": "./dist/numeral.d.mts",
+        "default": "./dist/core.mjs"
+      },
+      "require": {
+        "types": "./dist/numeral.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./formats/*.js": {
+      "import": {
+        "types": "./dist/format.d.mts",
+        "default": "./dist/formats/*.mjs"
+      },
+      "require": {
+        "types": "./dist/format.d.cts",
+        "default": "./dist/formats/*.cjs"
+      }
+    },
+    "./formats/*": {
+      "import": {
+        "types": "./dist/format.d.mts",
+        "default": "./dist/formats/*.mjs"
+      },
+      "require": {
+        "types": "./dist/format.d.cts",
+        "default": "./dist/formats/*.cjs"
+      }
+    },
     "./numeral": {
       "import": {
         "types": "./dist/numeral.d.mts",
@@ -130,6 +160,7 @@
     "test:dist": "node scripts/smoke.mjs",
     "test:types": "tsc -p tests/types",
     "lint": "eslint .",
+    "audit:locales": "node scripts/audit-locales.mjs",
     "check": "npm run lint && npm test && npm run build && npm run test:dist && npm run test:types",
     "docs:dev": "npm --prefix docs run dev",
     "docs:build": "npm --prefix docs run build",

@@ -51,6 +51,12 @@ A string is [parsed](/guide/parsing). Strings and BigInts keep all their digits,
 | `e+0` | Exponential notation. | `'0.00e+0'` → `1.23e+3` |
 | `0:00:00` | Seconds as a duration. | `'00:00:00'` → `0:01:30` |
 | `"text"` | Text printed as it is. | `'0 "items"'` → `5 items` |
+| `@` | A significant digit. | `'@@@'` → `1230` |
+| `0/0` | A fraction. | `'0 0/0'` → `1 1/2` |
+| `si` | A metric prefix. | `'0.0 si"W"'` → `1.5 kW` |
+| `hh:mm` | A duration in units you choose. | `'hh:mm'` → `09:30` |
+| `words` | The number in words. | `'words'` → `forty-two` |
+| `ROMAN` | Roman numerals. | `'ROMAN'` → `XIV` |
 
 Each one has its own page under [Formats](/formats/).
 

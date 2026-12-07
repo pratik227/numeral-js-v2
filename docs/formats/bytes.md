@@ -1,6 +1,6 @@
 ---
 title: Bytes
-description: Byte patterns in numeral-v2 with decimal (KB, MB, GB) and binary (KiB, MiB, GiB) units, negative and fractional sizes, and parsing byte strings.
+description: Byte patterns in numeral-v2 with decimal (KB, MB, GB) and binary (KiB, MiB, GiB) units, a fixed unit or a list of units, whole bytes, negative and fractional sizes, and parsing byte strings.
 ---
 
 # Bytes
@@ -35,6 +35,41 @@ Rounding moves on to the next unit when it gets there:
 | --- | --- | --- |
 | `999999` | `'0.0 b'` | `1.0 MB` |
 | `1048575` | `'0 ib'` | `1 MiB` |
+
+## Choosing the units
+
+A list after `b` or `ib` names the units that may be used. With one unit, every value is printed in it, so sizes line up:
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `863052881920` | `'0.0 b[TB]'` | `0.9 TB` |
+| `1739829796864` | `'0.0 b[TB]'` | `1.7 TB` |
+| `863052881920` | `'0,0.0 b[GB]'` | `863.1 GB` |
+| `5368709120` | `'0 ib[MiB]'` | `5120 MiB` |
+
+With several, the largest one the value reaches is used, and the smallest for anything below:
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `500` | `'0.0 b[KB,MB]'` | `0.5 KB` |
+| `1500000` | `'0.0 b[KB,MB]'` | `1.5 MB` |
+| `2500000000` | `'0,0.0 b[KB,MB]'` | `2,500.0 MB` |
+
+The units are printed the way the list writes them:
+
+| Value | Pattern | Result |
+| --- | --- | --- |
+| `1500000` | `'0.0 b[kb,mb,gb]'` | `1.5 mb` |
+
+## Whole bytes
+
+Nobody has half a byte. With the [`wholeBytes` option](/guide/options#wholebytes), a plain count of bytes is printed without decimals while larger units keep them:
+
+```js
+numeral(512, { wholeBytes: true }).format('0.0 b') // '512 B'
+numeral(1536, { wholeBytes: true }).format('0.0 b') // '1.5 KB'
+numeral(512).format('0.0 b') // '512.0 B'
+```
 
 ## Reading bytes
 

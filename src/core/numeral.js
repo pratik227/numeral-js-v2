@@ -24,8 +24,9 @@ import { normalizeInput, parseDecimal, stringToNumber, validate } from './parse.
 import { literal, maskQuotes, unmask } from './pattern.js';
 import { completeLocale, currentLocale, english, normalizeKey, resolveLocale } from './locale.js';
 import { resolveRounding } from './rounding.js';
+import { localeFromIntl } from './intl.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 const hasOwn = Object.prototype.hasOwnProperty;
 
@@ -37,7 +38,21 @@ const BRAND = Symbol.for('numeral.instance');
  * Formats
  * ---------------------------------------------------------------- */
 
-const BUILT_IN_FORMATS = ['bps', 'bytes', 'currency', 'exponential', 'ordinal', 'percentage', 'time'];
+// The order they are tried in. The ones spelled as a word come first: 'words' has an o
+// and '$words' a currency sign, which would otherwise be taken for other formats.
+const BUILT_IN_FORMATS = [
+    'words',
+    'roman',
+    'fraction',
+    'si',
+    'bps',
+    'bytes',
+    'currency',
+    'exponential',
+    'ordinal',
+    'percentage',
+    'time'
+];
 
 /**
  * The format whose regular expression matches, if any.
@@ -191,6 +206,24 @@ class Numeral {
     difference(value) {
         return Math.abs(this.clone().subtract(value).value());
     }
+
+    /* The same arithmetic without changing this numeral: each returns a new one. */
+
+    plus(value) {
+        return this.clone().add(value);
+    }
+
+    minus(value) {
+        return this.clone().subtract(value);
+    }
+
+    times(value) {
+        return this.clone().multiply(value);
+    }
+
+    dividedBy(value) {
+        return this.clone().divide(value);
+    }
 }
 
 Numeral.prototype[BRAND] = true;
@@ -277,7 +310,9 @@ const INSTANCE_OPTIONS = [
     'scalePercentBy100',
     'rounding',
     'currencySymbol',
-    'nonBreakingSpace'
+    'nonBreakingSpace',
+    'negative',
+    'wholeBytes'
 ];
 
 /** Turn `numeral(value, { locale: 'de', ... })` options into overrides of the global ones. */
@@ -517,6 +552,28 @@ numeral.register = function (type, name, definition) {
 };
 
 numeral.validate = validate;
+
+numeral.localeFromIntl = localeFromIntl;
+
+const installed = [];
+
+/**
+ * Install a plugin: a function that receives numeral and the options given here, and adds
+ * formats, locales or methods (on `numeral.fn`). A plugin is installed once, however often
+ * it is passed.
+ */
+numeral.extend = function (plugin, pluginOptions) {
+    if (typeof plugin !== 'function') {
+        throw new TypeError('[numeral] extend() needs a plugin function.');
+    }
+
+    if (installed.indexOf(plugin) === -1) {
+        installed.push(plugin);
+        plugin(numeral, pluginOptions);
+    }
+
+    return numeral;
+};
 
 numeral.register('locale', 'en', english);
 

@@ -21,27 +21,40 @@ numeral(1234567.891, { locale: 'en-in' }).format('$0,0.00')   // '₹12,34,567.8
 numeral(25000000, { locale: 'en-in' }).format('0.0a')         // '2.5Cr'
 numeral(0.1).add(0.2).value()              // 0.3
 numeral(2.5).format('0', 'halfEven')       // '2'
+numeral(1242050).format('$@@@a')           // '$1.24m'   (@ = significant digit)
+numeral(1234567).format('0.0a[K,M,B,T]')   // '1.2M'     (own abbreviation symbols)
+numeral(863052881920).format('0.0 b[TB]')  // '0.9 TB'   (fixed byte unit)
+numeral(0.0000022).format('0.0 si"F"')     // '2.2 µF'   (SI prefix)
+numeral(34200).format('hh:mm')             // '09:30'    (seconds in chosen units)
+numeral(2.375).format('0 0/0')             // '2 3/8'
+numeral(1234).format('words')              // 'one thousand two hundred thirty-four'
+numeral(1234.5).format('$words')           // 'one thousand two hundred thirty-four dollars and fifty cents'
+numeral(1987).format('ROMAN')              // 'MCMLXXXVII'
+numeral(-5, { negative: '(n)' }).format('0,0')   // '(5)'
+numeral(10).plus(5).value()                // 15  (plus/minus/times/dividedBy return a new numeral)
 ```
 
 Key facts:
 - Pattern characters: `0` digit, `,` thousands, `.` decimals, `[0]` optional decimals, `[.]` optional decimal part, `( )` negative in parentheses, `+` always signed, `a` abbreviation (`ak` `am` `ab` `at` force a unit), `$` currency symbol, `%` percent (value × 100), `BPS` basis points, `b` / `ib` bytes, `o` ordinal, `e+0` exponent, `00:00:00` seconds as time, `"text"` literal text.
-- Instance: format(pattern?, rounding?), value(), input(), set(v), locale(key?), add, subtract, multiply, divide (these four mutate and chain), difference(v), clone().
-- Static: numeral.locale(key?), localeData(key?), register('locale' | 'format', name, definition), validate(string, locale?), reset(), zeroFormat(text), nullFormat(text), defaultFormat(pattern), isNumeral(v), version, options, locales, formats, fn, _.
-- Options, global on numeral.options or per number as numeral(value, options): locale, defaultFormat ('0,0'), zeroFormat, nullFormat, scalePercentBy100 (true), rounding (null = 'halfExpand'), currencySymbol, nonBreakingSpace (false).
+- Instance: format(pattern?, rounding?), value(), input(), set(v), locale(key?), add, subtract, multiply, divide (these four mutate and chain), plus, minus, times, dividedBy (the same, returning a new numeral: prefer these), difference(v), clone().
+- Static: numeral.locale(key?), localeData(key?), register('locale' | 'format', name, definition), localeFromIntl(tag, { currency }) (a locale definition from the runtime's Intl data), extend(plugin, options), validate(string, locale?), reset(), zeroFormat(text), nullFormat(text), defaultFormat(pattern), isNumeral(v), version, options, locales, formats, fn, _.
+- Options, global on numeral.options or per number as numeral(value, options): locale, defaultFormat ('0,0'), zeroFormat, nullFormat, scalePercentBy100 (true), rounding (null = 'halfExpand'), currencySymbol, nonBreakingSpace (false), negative (null = '-n'; '(n)' or 'n-'), wholeBytes (false).
 - Rounding modes: halfExpand (default), halfEven, halfTrunc, halfCeil, halfFloor, ceil, floor, expand, trunc; or a function such as Math.floor.
 - Rounding and arithmetic work on decimal digits: 1.005 formats as 1.01 with '0.00'. Pass a string or BigInt for more than 15 significant digits.
 - Locale definition: { delimiters: { thousands, decimal }, grouping (3 or [3, 2]), abbreviations: { thousand, million, billion, trillion, or custom keys }, scale: { key: power of ten }, ordinal(n), currency: { symbol }, digits }. Everything is optional.
 - numeral.locale('de-AT') falls back to 'de'; an unregistered locale is ignored. Prefer per-number locales on servers.
 - Custom format: numeral.register('format', name, { regexps: { format, unformat }, format(value, pattern, rounding, context), unformat(string) }) with helpers numeral._.numberToFormat, stringToNumber, literal, scale, toFixed. Custom formats are tried before built-in ones.
+- More pattern syntax (1.1): `@` significant digit in place of `0`; `[*]` all decimals; `a[K,M,B,T]` own symbols, smallest unit first; `b[GB]` / `ib[MiB,GiB]` allowed byte units; `si` SI prefix, unit in quotes after it; `d` `h` `m` `s` `S` letters for durations in a pattern without `0` (`hh:mm`, `mm:ss`, `d "d" h "h"`); `0 0/0` mixed fraction, `0/0` improper, `0 0/8` fixed denominator; `words` / `Words` / `WORDS` / `$words`; `ROMAN` / `roman`. The keywords words, roman and the duration letters only count in a pattern without a `0`: `'0,0 words'` prints "1,234 words".
+- Smaller bundle: import numeral from 'numeral-v2/core' (no formats) and add import 'numeral-v2/formats/currency' (bps, bytes, currency, exponential, fraction, ordinal, percentage, roman, si, time, words).
 - Types are bundled (Numeral, NumeralJSLocale, NumeralJsFormat, RoundingMode, InstanceOptions, ...). Do not install @types/numeral.
 
 ## Docs
-- [Full documentation for LLMs](https://numeral-v2.netlify.app/llms-full.txt)
-- [Docs index for LLMs](https://numeral-v2.netlify.app/llms.txt)
-- [Getting started](https://numeral-v2.netlify.app/guide/getting-started.md)
-- [Pattern syntax](https://numeral-v2.netlify.app/formats.md)
-- [Locales](https://numeral-v2.netlify.app/locales.md)
-- [Indian numbering](https://numeral-v2.netlify.app/locales/indian.md)
-- [API: numeral()](https://numeral-v2.netlify.app/api/numeral.md)
-- [API: instance methods](https://numeral-v2.netlify.app/api/instance.md)
-- [Migration from Numeral.js](https://numeral-v2.netlify.app/guide/migration.md)
+- [Full documentation for LLMs](https://numeraljs.netlify.app/llms-full.txt)
+- [Docs index for LLMs](https://numeraljs.netlify.app/llms.txt)
+- [Getting started](https://numeraljs.netlify.app/guide/getting-started.md)
+- [Pattern syntax](https://numeraljs.netlify.app/formats.md)
+- [Locales](https://numeraljs.netlify.app/locales.md)
+- [Indian numbering](https://numeraljs.netlify.app/locales/indian.md)
+- [API: numeral()](https://numeraljs.netlify.app/api/numeral.md)
+- [API: instance methods](https://numeraljs.netlify.app/api/instance.md)
+- [Migration from Numeral.js](https://numeraljs.netlify.app/guide/migration.md)

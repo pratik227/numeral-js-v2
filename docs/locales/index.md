@@ -151,6 +151,16 @@ The sample value is `1234567.891`, and `2` for the ordinal.
 
 Where the currency symbol goes is decided by your pattern, not by the locale: use `'0,0.00 $'` for `1.234,50 €`.
 
+## A locale that is not bundled
+
+Two ways: [write it](/locales/custom) in a few lines, or let the runtime's `Intl` data [build it](/locales/intl):
+
+```js
+numeral.register('locale', 'is', numeral.localeFromIntl('is-IS', { currency: 'ISK' }))
+
+numeral(1234567.891, { locale: 'is' }).format('$0,0.00') // 'kr.1.234.567,89'
+```
+
 ## Read a locale's definition
 
 ```js

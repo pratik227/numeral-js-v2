@@ -35,6 +35,9 @@ It is a maintained rewrite of [Numeral.js](https://github.com/adamwdraper/Numera
 - **Options per number.** `numeral(value, { locale: 'de', rounding: 'halfEven' })` formats one value differently without touching global state.
 - **Text in patterns.** `'0,0 "items"'` and `'"Total: "$0,0.00'` print quoted text untouched. See [Text in Patterns](/formats/text).
 - **Rounding modes** by name (`halfEven`, `floor`, `trunc`, ...) besides `Math.floor` and friends.
+- **More formats.** [Significant digits](/formats/numbers#significant-digits), [fractions](/formats/fractions), [SI prefixes](/formats/si), durations in [the units you choose](/formats/time#choosing-the-units), numbers [in words](/formats/words) and Roman numerals.
+- **Arithmetic that does not change the numeral**: [`plus`, `minus`, `times`, `dividedBy`](/guide/arithmetic#without-changing-the-numeral).
+- **Pay for what you use.** A [core without formats](/guide/bundle-size), and locales [built from `Intl`](/locales/intl) instead of bundled.
 - **Modern packaging.** ES modules, CommonJS and a script-tag build, tree-shakeable locale files and TypeScript types in the package. No dependencies.
 - **Over 100 reported issues fixed**: negative currency (`-$5.00`), abbreviation boundaries (`999,999` is `1m`, not `1000k`), percent precision, bytes versus currency codes, parsing in comma-decimal locales and more. The [Migration guide](/guide/migration) lists what changed.
 

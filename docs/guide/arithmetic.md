@@ -67,6 +67,38 @@ numeral(5).divide(0).value() // Infinity
 numeral(5).divide(0).format('0,0') // '∞'
 ```
 
+## Without changing the numeral
+
+`add`, `subtract`, `multiply` and `divide` change the numeral they are called on. That is how Numeral.js always worked, and it is easy to trip over when a numeral is shared:
+
+```js
+const price = numeral(100)
+const withTax = price.multiply(1.2)
+
+price.value() // 120
+```
+
+`plus`, `minus`, `times` and `dividedBy` do the same calculations and return a **new** numeral. The one you call them on stays as it is:
+
+```js
+const price = numeral(100)
+const withTax = price.times(1.2)
+
+price.value() // 100
+withTax.value() // 120
+price.plus(5).minus(1).times(2).dividedBy(4).value() // 52
+numeral(0.1).plus(0.2).value() // 0.3
+```
+
+| Changes the numeral | Returns a new numeral |
+| --- | --- |
+| `add(value)` | `plus(value)` |
+| `subtract(value)` | `minus(value)` |
+| `multiply(value)` | `times(value)` |
+| `divide(value)` | `dividedBy(value)` |
+
+The new numeral keeps the options of the old one, such as its locale. Prefer these four in new code.
+
 ## Difference
 
 `difference()` returns the absolute difference as a number and leaves the numeral alone:

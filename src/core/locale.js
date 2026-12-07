@@ -25,7 +25,10 @@ export const english = {
     },
     ordinal: englishOrdinal,
     currency: {
-        symbol: '$'
+        symbol: '$',
+        // singular and plural, for amounts written in words
+        name: ['dollar', 'dollars'],
+        subunit: ['cent', 'cents']
     }
 };
 

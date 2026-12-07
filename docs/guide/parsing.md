@@ -112,6 +112,17 @@ numeral('33.63%').value() // 0.3363
 numeral('25%', { scalePercentBy100: false }).value() // 25
 ```
 
+## Fractions
+
+A string that is a fraction, with or without a whole part, is read as one:
+
+```js
+numeral('3/4').value() // 0.75
+numeral('1 1/2').value() // 1.5
+numeral('-2 1/4').value() // -2.25
+numeral('3/4 cup').value() // null
+```
+
 ## Precision
 
 A parsed string keeps all its digits for formatting and arithmetic, even when `value()` (a JavaScript number) cannot:
